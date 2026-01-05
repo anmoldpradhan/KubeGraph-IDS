@@ -1,0 +1,61 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+.Python
+env/
+venv/
+.venv/
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Data & models (too large for git)
+data/graphs/
+data/snapshots/
+data/fixed/
+data/observability/
+models/*.pt
+models/*.pth
+models/*.ckpt
+*.gpickle
+*.graphml
+
+# Logs
+logs/
+*.log
+*.log.*
+
+# Results (generated)
+results/
+*.json
+!config/*.json
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+
+# Streamlit
+.streamlit/secrets.toml
+
+# Environment
+.env
+.env.*
+*.pem
+*.key
+
+# MLflow / WandB
+mlruns/
+wandb/
