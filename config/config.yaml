@@ -1,0 +1,115 @@
+# KubeGraph-IDS Configuration
+
+# ── Observability collection ────────────────────────────────────────────────
+collection:
+  interval_seconds: 60
+  output_dir: data/snapshots
+
+  prometheus:
+    url: http://prometheus:9090
+    metrics:
+      - node_cpu_seconds_total
+      - node_memory_MemAvailable_bytes
+      - node_network_receive_bytes_total
+      - node_network_transmit_bytes_total
+      - container_cpu_usage_seconds_total
+      - container_memory_usage_bytes
+      - kube_pod_container_status_restarts_total
+
+  elasticsearch:
+    url: http://elasticsearch:9200
+    indices:
+      - filebeat-*
+      - falco-*
+      - auditbeat-*
+
+  jaeger:
+    url: http://jaeger:16686
+    lookback: 5m
+
+# ── Knowledge graph construction ────────────────────────────────────────────
+graph:
+  output_dir: data/graphs
+  temporal_window_seconds: 300
+
+  node_types:
+    pod:        0
+    container:  1
+    node:       2
+    service:    3
+    deployment: 4
+    process:    5
+
+  edge_types:
+    runs_on:      0
+    contains:     1
+    communicates: 2
+    exposes:      3
+    manages:      4
+    spawns:       5
+
+  node_features:
+    - type_id
+    - cpu_usage
+    - memory_usage
+    - network_rx
+    - network_tx
+    - restarts
+
+# ── GAT model ───────────────────────────────────────────────────────────────
+model:
+  architecture: gat          # graph attention network
+  input_dim: 6
+  hidden_dim: 64
+  output_dim: 2              # binary: benign / attack
+  num_layers: 3
+  attention_heads: [8, 4, 1] # per layer
+  dropout: 0.6
+  batch_norm: true
+
+# ── Training ─────────────────────────────────────────────────────────────────
+training:
+  graph_dir: data/graphs
+  checkpoint_dir: models
+  log_dir: logs
+
+  split: [0.70, 0.15, 0.15]  # train / val / test
+  batch_size: 16
+  max_epochs: 150
+  learning_rate: 0.0005
+  weight_decay: 0.0001
+  grad_clip_norm: 1.0
+  early_stopping_patience: 20
+  class_weight: balanced
+
+# ── Inference ────────────────────────────────────────────────────────────────
+inference:
+  model_path: models/best_model_improved.pt
+  threshold: 0.5
+  device: cpu                # cpu | cuda
+
+# ── Evaluation ───────────────────────────────────────────────────────────────
+evaluation:
+  metrics: [precision, recall, f1_score, roc_auc, confusion_matrix]
+  threshold_sweep: [0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7]
+
+# ── MITRE ATT&CK scenarios ────────────────────────────────────────────────
+attack_scenarios:
+  - id: T1046
+    name: network_service_scanning
+    namespace: attack-sim
+  - id: TA0004
+    name: privilege_escalation
+    namespace: attack-sim
+  - id: TA0008
+    name: lateral_movement
+    namespace: attack-sim
+  - id: TA0010
+    name: data_exfiltration
+    namespace: attack-sim
+  - id: T1496
+    name: resource_hijacking
+    namespace: attack-sim
+  - id: T1195
+    name: supply_chain_compromise
+    namespace: attack-sim
