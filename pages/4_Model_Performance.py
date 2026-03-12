@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
-from utils.constants  import GNN_RESULTS, BASELINE_MODELS, MITRE_ATTACKS, VIZ_DIR, FEATURE_COLS
+from utils.constants  import GNN_RESULTS, BASELINE_MODELS, MITRE_ATTACKS, VIZ_DIR
 from utils.data_loader import load_graph_index
 from utils.classifier  import extract_features, train_classifier, FEATURE_COLS
 from components.metrics_charts import (

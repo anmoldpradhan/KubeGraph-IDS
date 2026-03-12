@@ -17,21 +17,30 @@ st.set_page_config(page_title="Live Detection", page_icon="🔍", layout="wide")
 
 # ── Load shared state ──────────────────────────────────────────────────────
 if "df" not in st.session_state:
+    from utils.classifier import load_gat_model
     df = load_graph_index()
     X, y = extract_features(df)
     clf, clf_metrics = train_classifier(X, y)
-    st.session_state.update(df=df, X=X, y=y, clf=clf, clf_metrics=clf_metrics)
+    _, gat_active = load_gat_model()
+    st.session_state.update(df=df, X=X, y=y, clf=clf,
+                            clf_metrics=clf_metrics, gat_active=gat_active)
 
-df          = st.session_state["df"]
-clf         = st.session_state["clf"]
+df         = st.session_state["df"]
+clf        = st.session_state["clf"]
+gat_active = st.session_state.get("gat_active", False)
 
-# ── Demo disclaimer ────────────────────────────────────────────────────────
-st.markdown(f"""
+# ── Model status banner ─────────────────────────────────────────────────────
+if gat_active:
+    st.success(
+        f"✅ **Real GAT model active** — F1 {GNN_RESULTS['f1']*100:.1f}% · "
+        f"ROC-AUC {GNN_RESULTS['roc_auc']*100:.1f}% · ~12.3 ms per graph"
+    )
+else:
+    st.markdown(f"""
 <div style="background:#2a2020;border:1px solid {ORANGE};border-radius:6px;
             padding:10px 14px;font-size:0.85rem;color:#fab387;margin-bottom:12px">
-⚠️ <b>Demo mode:</b> Inference uses a <b>RandomForest</b> on extracted graph features.
-The actual GAT model achieves F1&nbsp;=&nbsp;{GNN_RESULTS['f1']*100:.1f}%,
-ROC-AUC&nbsp;=&nbsp;{GNN_RESULTS['roc_auc']*100:.1f}% (see Model Performance page).
+⚠️ <b>Fallback mode:</b> GAT checkpoint not loaded — using RandomForest on extracted features.
+Actual GAT: F1&nbsp;=&nbsp;{GNN_RESULTS['f1']*100:.1f}%, ROC-AUC&nbsp;=&nbsp;{GNN_RESULTS['roc_auc']*100:.1f}%
 </div>
 """, unsafe_allow_html=True)
 
@@ -84,7 +93,8 @@ r1, r2, r3, r4, r5 = st.columns(5)
 badge_pred  = f'<span style="background:{RED};color:#1e1e2e;padding:3px 12px;border-radius:20px;font-weight:700">⚠ ATTACK</span>'   if pred["prediction"] == 1 else f'<span style="background:{GREEN};color:#1e1e2e;padding:3px 12px;border-radius:20px;font-weight:700">✔ BENIGN</span>'
 badge_truth = f'<span style="background:{RED};color:#1e1e2e;padding:3px 12px;border-radius:20px;font-weight:700">⚠ ATTACK</span>'   if true_label == 1 else f'<span style="background:{GREEN};color:#1e1e2e;padding:3px 12px;border-radius:20px;font-weight:700">✔ BENIGN</span>'
 
-r1.markdown(f"**Prediction**<br>{badge_pred}", unsafe_allow_html=True)
+model_label = "🧠 GAT" if pred.get("gat_active") else "🌲 RF"
+r1.markdown(f"**Prediction** {model_label}<br>{badge_pred}", unsafe_allow_html=True)
 r2.metric("Attack Prob.",  f"{pred['attack_prob']*100:.1f}%")
 r3.metric("Confidence",    f"{pred['confidence']*100:.1f}%")
 r4.markdown(f"**Ground Truth**<br>{badge_truth} {'✅' if correct else '❌'}", unsafe_allow_html=True)

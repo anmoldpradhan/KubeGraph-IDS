@@ -59,8 +59,12 @@ with st.spinner("Loading graph dataset (1,340 graphs)…"):
 with st.spinner("Extracting features…"):
     X, y = extract_features(df)
 
-with st.spinner("Training demo classifier…"):
+with st.spinner("Training baseline classifier…"):
     clf, clf_metrics = train_classifier(X, y)
+
+with st.spinner("Loading GAT model…"):
+    from utils.classifier import load_gat_model
+    _gat_model, gat_active = load_gat_model()
 
 # Store in session state so pages can access without re-loading
 st.session_state["df"]          = df
@@ -68,6 +72,7 @@ st.session_state["X"]           = X
 st.session_state["y"]           = y
 st.session_state["clf"]         = clf
 st.session_state["clf_metrics"] = clf_metrics
+st.session_state["gat_active"]  = gat_active
 
 # ── Home page ──────────────────────────────────────────────────────────────
 st.title("🛡️ GNN-Based Kubernetes Threat Detection")
@@ -147,11 +152,17 @@ with col_pipe:
     st.info("📈 **Prometheus** — Node CPU/memory, container resources, pod restart counts, K8s state metrics (47 metric types)")
     st.info("📋 **Elasticsearch** — System kernel events, container logs, Falco runtime alerts, privilege audit logs")
     st.info("🔗 **Jaeger** — Distributed traces, inter-service request flows, latency patterns")
-    st.markdown(f"""
-    <div class="disclaimer">
-    ⚠️ <b>Demo note:</b> The live inference on this demo runs a <b>RandomForest</b> trained on
-    extracted graph features (no PyTorch installed). Actual GNN results —
-    F1&nbsp;=&nbsp;{r['f1']*100:.1f}%, ROC-AUC&nbsp;=&nbsp;{r['roc_auc']*100:.1f}% — are shown
-    from saved metrics on all performance pages.
-    </div>
-    """, unsafe_allow_html=True)
+    if gat_active:
+        st.success(
+            f"✅ **Real GAT model loaded** — F1 {r['f1']*100:.1f}% · "
+            f"ROC-AUC {r['roc_auc']*100:.1f}% · Inference ~12.3 ms"
+        )
+    else:
+        st.markdown(f"""
+        <div class="disclaimer">
+        ⚠️ <b>Demo note:</b> GAT checkpoint could not be loaded.
+        Inference falls back to a RandomForest on extracted graph features.
+        Actual GNN results — F1&nbsp;=&nbsp;{r['f1']*100:.1f}%,
+        ROC-AUC&nbsp;=&nbsp;{r['roc_auc']*100:.1f}% — are shown on the performance pages.
+        </div>
+        """, unsafe_allow_html=True)
