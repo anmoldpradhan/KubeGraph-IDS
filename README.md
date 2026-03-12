@@ -207,23 +207,3 @@ The dataset is not publicly distributed due to size (~2 GB). To reproduce the co
 | **GraphSAGE/GAT (Ours)** | **83.6%** | **93.8%** | **75.3%** | **98.2%** |
 
 ---
-
-## Citation
-
-If you use this work, please cite:
-
-```bibtex
-@misc{kubegraph-ids-2026,
-  title   = {KubeGraph-IDS: GNN-Based Intrusion Detection for Kubernetes Environments},
-  author  = {[Author]},
-  year    = {2026},
-  school  = {University of Wolverhampton},
-  note    = {MRes Cybersecurity Dissertation}
-}
-```
-
----
-
-## License
-
-MIT — see [LICENSE](LICENSE).
