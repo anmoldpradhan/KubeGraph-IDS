@@ -77,7 +77,7 @@ Evaluated on 1,340 knowledge graphs from a live 7-node Kubernetes cluster spanni
 ## Installation
 
 ```bash
-git clone https://github.com/<your-username>/KubeGraph-IDS.git
+git clone https://github.com/anmoldpradhan/KubeGraph-IDS.git
 cd KubeGraph-IDS
 python -m venv venv && source venv/bin/activate
 pip install -r requirements.txt
